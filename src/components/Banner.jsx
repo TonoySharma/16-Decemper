@@ -11,8 +11,23 @@ import {
 
 
 export default function Banner() {
-    const [isPlaying, setIsPlaying] = useState(false);
+    const [activeVideoId, setActiveVideoId] = useState(null);
     const historyRef = useRef(null);
+    const videoList = [
+        {
+            id: "y2g8J0CbJeQ", // ইউটিউব ভিডিওর আইডি
+            title: "মুক্তিযুদ্ধের মূল ফুটেজ ও সাক্ষাৎকার (ডকুমেন্টারি)"
+        },
+        {
+            id: "hIYnw08L1dE", // আপনার অন্য ভিডিওর আইডি এখানে দিন
+            title: "মুক্তিযুদ্ধের ২ নং সেক্টরের ইতিহাস"
+        },
+        {
+            id: "TGjvHat4ngQ", // আপনার তৃতীয় ভিডিওর আইডি এখানে দিন
+            title: "বিজয়ের গৌরবোজ্জ্বল মুহূর্ত"
+        }
+        // আরও ভিডিও যোগ করতে চাইলে নিচে এভাবে কমা দিয়ে বাড়িয়ে নিন...
+    ];
 
     // কুইজ স্টেট
     const [selectedAnswer, setSelectedAnswer] = useState(null);
@@ -265,48 +280,59 @@ export default function Banner() {
                     </section>
 
                     {/* ৮. Documentary Section */}
-                    <section className="space-y-8">
+                    <section className="space-y-8 px-4 py-8">
                         <h2 className="text-2xl md:text-3xl font-bold text-center text-emerald-400">
                             ভিডিও ও ডকুমেন্টারি
                         </h2>
-                        <Card className="bg-stone-900 border border-stone-800 overflow-hidden max-w-3xl mx-auto">
-                            <div
-                                className="aspect-video bg-stone-950 flex items-center justify-center relative group cursor-pointer"
-                                onClick={() => setIsPlaying(true)} // ক্লিক করলে স্টেট ট্রু (true) হবে
-                            >
-                                {!isPlaying ? (
-                                    // ভিডিও প্লে হওয়ার আগের অংশ (থাম্বনেইল ও প্লে বাটন)
-                                    <>
-                                        {/* ব্যাকগ্রাউন্ড থাম্বনেইল ইমেজ (ইউটিউব ভিডিওর ডিফল্ট ইমেজ ব্যবহার করা হয়েছে) */}
+
+                        {/* গ্রিড কন্টেইনার: এখানে gap এবং মার্জিন ঠিক করা হয়েছে */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto">
+                            {videoList.map((video, index) => {
+                                // চেক করা হচ্ছে এই নির্দিষ্ট ভিডিওটি প্লে করা হয়েছে কি না
+                                const isCurrentVideoPlaying = activeVideoId === `${video.id}-${index}`;
+
+                                return (
+                                    <Card key={`${video.id}-${index}`} className="bg-stone-900 border border-stone-800 overflow-hidden w-full mx-auto">
                                         <div
-                                            className="absolute inset-0 bg-cover bg-center opacity-40"
-                                            style={{ backgroundImage: `url('https://img.youtube.com/vi/y2g8J0CbJeQ/hqdefault.jpg')` }}
-                                        />
+                                            className="aspect-video bg-stone-950 flex items-center justify-center relative group cursor-pointer"
+                                            onClick={() => setActiveVideoId(`${video.id}-${index}`)} // শুধুমাত্র এই ভিডিওর ইউনিক আইডি সেভ হবে
+                                        >
+                                            {!isCurrentVideoPlaying ? (
+                                                // ভিডিও প্লে হওয়ার আগের অংশ (থাম্বনেইল ও প্লে বাটন)
+                                                <>
+                                                    {/* ব্যাকগ্রাউন্ড থাম্বনেইল ইমেজ */}
+                                                    <div
+                                                        className="absolute inset-0 bg-cover bg-center opacity-40 group-hover:opacity-60 transition-opacity duration-300"
+                                                        style={{ backgroundImage: `url('https://img.youtube.com/vi/${video.id}/hqdefault.jpg')` }}
+                                                    />
 
-                                        {/* প্লে বাটন */}
-                                        <div className="relative z-10 w-16 h-16 bg-red-600 rounded-full flex items-center justify-center text-white text-2xl group-hover:scale-110 transition-transform shadow-lg shadow-red-600/50">
-                                            ▶
+                                                    {/* প্লে বাটন */}
+                                                    <div className="relative z-10 w-16 h-16 bg-red-600 rounded-full flex items-center justify-center text-white text-2xl group-hover:scale-110 transition-transform shadow-lg shadow-red-600/50">
+                                                        ▶
+                                                    </div>
+
+                                                    {/* ক্যাপশন */}
+                                                    <span className="absolute bottom-4 left-4 right-4 z-10 text-xs bg-black/70 px-3 py-1.5 rounded text-gray-300 line-clamp-1">
+                                                        {video.title}
+                                                    </span>
+                                                </>
+                                            ) : (
+                                                // ক্লিক করার পর নির্দিষ্ট ইউটিউব ভিডিওটি এখানে লোড হবে
+                                                <iframe
+                                                    className="w-full h-full absolute inset-0"
+                                                    src={`https://www.youtube.com/embed/${video.id}?autoplay=1`}
+                                                    title={video.title}
+                                                    frameBorder="0"
+                                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                                    referrerPolicy="strict-origin-when-cross-origin"
+                                                    allowFullScreen
+                                                ></iframe>
+                                            )}
                                         </div>
-
-                                        {/* ক্যাপশন */}
-                                        <span className="absolute bottom-4 left-4 z-10 text-xs bg-black/70 px-3 py-1 rounded text-gray-300">
-                                            মুক্তিযুদ্ধের মূল ফুটেজ ও সাক্ষাৎকার (ডকুমেন্টারি)
-                                        </span>
-                                    </>
-                                ) : (
-                                    // ক্লিক করার পর আসল ইউটিউব ভিডিও আইফ্রেমটি এখানে লোড হবে
-                                    <iframe
-                                        className="w-full h-full absolute inset-0"
-                                        src="https://www.youtube.com/embed/y2g8J0CbJeQ?autoplay=1" // স্বয়ংক্রিয়ভাবে প্লে হওয়ার জন্য autoplay=1 যোগ করা হয়েছে
-                                        title="YouTube video player"
-                                        frameBorder="0"
-                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                        referrerPolicy="strict-origin-when-cross-origin"
-                                        allowFullScreen
-                                    ></iframe>
-                                )}
-                            </div>
-                        </Card>
+                                    </Card>
+                                );
+                            })}
+                        </div>
                     </section>
 
                     {/* ৯. Quiz Section */}
